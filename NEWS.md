@@ -1,8 +1,12 @@
-# irw (development version)
+# irw 1.5.0
+
+- **Breaking:** `irw_rank_compress()` gains `ties = c("error", "keep")` and by default now **stops** on a ranking with two items at one position. Rankings tables may hold ties (the 33 Debian vote tables, where equal ranks are part of the count, and `ojwang_2020_sweetpotato_traits`), and 1.4.0 renumbered tied items in input row order, so the same ballot came back as A before B or B before A depending only on the order of its rows, and neither is what the voter marked. `ties = "keep"` gives tied items one shared position, numbered densely (1, 1, 2). Tied rows now come out sorted by `item`. The help page also says plainly that the function is not a jurisdiction's counting rule: it does not stop at an overvote, treat a second write-in as a duplicate, or apply a skip limit.
 
 - `irw_filter(source = "cov")` takes the covariance family's subject tags (ben-domingue/irw#3645): `construct_type` and `sample`, with core's values, so one value finds core and covariance tables alike, and a new covariance-only `framework` (the theory a matrix was assembled to test, such as `"TPB"` or `"TAM"`). A table matches when it has any value named; a value no table carries is an error listing those in use. Tables built since the last tagging pass have no tags yet and never match.
 
 - `irw_cov_compute(method = "polychoric")` and `"tetrachoric"` recode each item to 1..k, its distinct observed values in order, before calling psych. psych counts categories from the value range, so items scored 0/5/10/15 or on 0-100 with few distinct values failed its eight-category limit. Results for items already coded 1..k are unchanged. A new `correct` argument (default 0.5, psych's own) sets the continuity correction; if psych fails with a correction, as it can on sparse tables, the call is retried once with `correct = 0` and a warning (#249).
+
+- Eleventh and twelfth core shards: `item_response_warehouse_11` and `item_response_warehouse_12` join `.irw_datasource_specs$core`. Nothing moves: every table stays in the shard that holds it, and new core tables go to the newest shard. Both have published releases, so a copy of this package older than this entry already reaches them through shard discovery; listing them makes them visible without it.
 
 - Tenth core shard: `item_response_warehouse_10` joins `.irw_datasource_specs$core`, because `item_response_warehouse_9` reached 990 of Redivis' 1000 tables. Nothing moves: every table stays in the shard that holds it, and new core tables go to shard 10. A copy of this package older than this entry reaches the new shard through shard discovery, since shard 10 has a published release (v1.0, 402 tables).
 
@@ -32,8 +36,6 @@
 
 - `irw_merge()` groups by the data DOI as a last resort, for tables with no paper DOI that BibTex does not group either (ben-domingue/irw#3572). Paper DOI and BibTex still win when they group the table; this changes the result for a handful of tables.
 
-- **Breaking:** `irw_rank_compress()` gains `ties = c("error", "keep")` and by default now **stops** on a ranking with two items at one position. Rankings tables may hold ties (the 33 Debian vote tables, where equal ranks are part of the count, and `ojwang_2020_sweetpotato_traits`), and 1.4.0 renumbered tied items in input row order, so the same ballot came back as A before B or B before A depending only on the order of its rows, and neither is what the voter marked. `ties = "keep"` gives tied items one shared position, numbered densely (1, 1, 2). Tied rows now come out sorted by `item`. The help page also says plainly that the function is not a jurisdiction's counting rule: it does not stop at an overvote, treat a second write-in as a duplicate, or apply a skip limit.
-
 - `irw_fetch()` no longer reports an export-quota error for a table whose name contains "quota" (e.g. `barnett_2025_quota_politicians`). The newer shard's not-found message names the table, and the quota check matched the word anywhere, so the fetch stopped before it tried the shard that holds the table. "quota" and "rate limit" now have to stand as words.
 
 - `irw_fetch()` raises an error when Redivis returns nothing, or zero rows, for a table whose row count is above zero. While exports were being throttled this came back as NULL or an empty frame with no error, which looks like an empty table. A table that really has no rows still comes back empty.
@@ -43,6 +45,8 @@
 - Ninth core shard: `item_response_warehouse_9` joins `.irw_datasource_specs$core`, because `item_response_warehouse_8` is nearing Redivis' 1000-table cap. Nothing moves: every table stays in the shard that holds it, and new core tables go to shard 9. A copy of this package older than this entry reaches the new shard through shard discovery once it has a published release.
 
 - `irw_info()` called with no arguments now reports every data family (core, nominal, simsyn, competitions, conjoint and rankings), with table count and size for each and totals across them. It used to report core alone under a heading that read "Combined". `irw_info(source = "core")` gives the previous output.
+
+- The help for `irw_fetch(max_rows =)` now says that the rows returned are the first `max_rows` in the table's stored order, not a random sample, and that this order can track the outcome (the first 20,000 rows of `narcissistic_personality_inventory` all have `resp = 1`). Do not generalise from a slice to the table.
 
 # irw 1.4.0
 

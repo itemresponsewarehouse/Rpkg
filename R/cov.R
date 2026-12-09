@@ -76,7 +76,10 @@
 #' irw_cov_compute(df)
 #' irw_cov_compute(df, method = "spearman", type = "cov")
 #' # Your own measure: here, a correlation shrunk towards zero
-#' shrunk <- function(x) { r <- stats::cor(x, use = "pairwise.complete.obs"); 0.9 * r + 0.1 * diag(ncol(x)) }
+#' shrunk <- function(x) {
+#'   r <- stats::cor(x, use = "pairwise.complete.obs")
+#'   0.9 * r + 0.1 * diag(ncol(x))
+#' }
 #' irw_cov_compute(df, method = shrunk)
 #' @export
 irw_cov_compute <- function(df, method = c("pearson", "spearman", "kendall", "polychoric", "tetrachoric"),

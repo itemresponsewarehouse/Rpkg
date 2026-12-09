@@ -83,7 +83,10 @@ df <- data.frame(id = rep(1:50, each = 3), item = rep(c("a", "b", "c"), 50),
 irw_cov_compute(df)
 irw_cov_compute(df, method = "spearman", type = "cov")
 # Your own measure: here, a correlation shrunk towards zero
-shrunk <- function(x) { r <- stats::cor(x, use = "pairwise.complete.obs"); 0.9 * r + 0.1 * diag(ncol(x)) }
+shrunk <- function(x) {
+  r <- stats::cor(x, use = "pairwise.complete.obs")
+  0.9 * r + 0.1 * diag(ncol(x))
+}
 irw_cov_compute(df, method = shrunk)
 }
 \seealso{
