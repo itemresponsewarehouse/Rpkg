@@ -1,4 +1,4 @@
-# irw (development version)
+# irw 1.5.0
 
 - `irw_filter(source = "cov")` takes the covariance family's subject tags (ben-domingue/irw#3645): `construct_type` and `sample`, with core's values, so one value finds core and covariance tables alike, and a new covariance-only `framework` (the theory a matrix was assembled to test, such as `"TPB"` or `"TAM"`). A table matches when it has any value named; a value no table carries is an error listing those in use. Tables built since the last tagging pass have no tags yet and never match.
 
@@ -43,6 +43,32 @@
 - Ninth core shard: `item_response_warehouse_9` joins `.irw_datasource_specs$core`, because `item_response_warehouse_8` is nearing Redivis' 1000-table cap. Nothing moves: every table stays in the shard that holds it, and new core tables go to shard 9. A copy of this package older than this entry reaches the new shard through shard discovery once it has a published release.
 
 - `irw_info()` called with no arguments now reports every data family (core, nominal, simsyn, competitions, conjoint and rankings), with table count and size for each and totals across them. It used to report core alone under a heading that read "Combined". `irw_info(source = "core")` gives the previous output.
+
+- Register item_response_warehouse_12 (ac1e) (#253)
+- Register item_response_warehouse_11 (dts6) (#252)
+- irw_filter(source = "cov"): subject tags construct_type, sample, framework (irw#3645) (#251)
+- irw_cov_compute: recode items to 1..k before polychoric; correct argument (#249) (#250)
+- Register core shard item_response_warehouse_10 (0q2k) (#248)
+- Source note: Confidence Database aggregator (#245)
+- Examples: fail on a page that reaches the network with its gate closed (#214) (#247)
+- Tests: undo every mock when its test ends (#172, #187) (#246)
+- irw_fetch(source = "cov"): note overlapping data (#244)
+- irw_filter(source = "cov"): n_vars, n_obs, n_samples, matrix_type, is_pd (#243)
+- cov: reliability rows returned as `rel` (#242)
+- cov: irw_filter, irw_save_bibtex, irw_info(table) read cov_biblio (#241)
+- irw_fetch(source = "cov"): published variable order (#240)
+- irw_cov2matrix(complete = TRUE) for unreported cells (#239)
+- irw_metadata(source = "cov") reads the released cov_metadata (#238)
+- Add irw_cov2list(): all samples of a multi-group cov table, for metaSEM (#237)
+- Register the covariance family: source = "cov" (irw_cov:4e2q) (#236)
+- irw_fetch(source = "cov"): compute a core table's item correlation/covariance matrix (#235)
+- irw_merge: keep every member (union of columns); data-DOI fallback (#224, irw#3572) (#234)
+- docs: max_rows is a stored-order prefix, not a sample (#233)
+- irw_rank_compress(): stop on ties by default, add ties = "keep" (#232)
+- irw_fetch: no false quota stop on 'quota' table names; error on empty export (#231)
+- irw_filter(source = "conj") gains levels_labelled (irw#3474) (#230)
+- Register core shard item_response_warehouse_9 (7e99) (#229)
+- irw_info(): report every data family when no source is named (#228)
 
 # irw 1.4.0
 
