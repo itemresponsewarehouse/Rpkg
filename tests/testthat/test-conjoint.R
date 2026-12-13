@@ -165,6 +165,67 @@ test_that("irw_conj_long keeps named extra outcomes and can select outcomes", {
   expect_error(irw_conj_long(d[, -3]), "missing profile")
 })
 
+conj_levels_df <- function() {
+  # respondent 2 opts out of task 2; respondent 3 answers nothing
+  d <- conj_df(); d$trial_arm <- rep(c("a", "a", "b", "b"), 2)
+  skipped <- d[d$id == 1, ]; skipped$id <- 3; skipped$cov_age <- NA
+  skipped$choice <- NA; skipped$rating <- NA
+  rbind(d, skipped)
+}
+
+test_that("irw_conj_respondents gives one row per id and refuses a varying covariate", {
+  r <- irw_conj_respondents(conj_levels_df())
+  expect_identical(names(r), c("id", "cov_age"))
+  expect_equal(r$cov_age, c(30, 40, NA))
+  d <- conj_df()
+  expect_identical(names(irw_conj_respondents(d[names(d) != "cov_age"])), "id")
+  d$cov_age <- 1:8
+  expect_error(irw_conj_respondents(d), "Not constant within id: cov_age")
+  d$cov_age <- c(NA, 30, 30, 30, 40, 40, 40, 40)
+  expect_error(irw_conj_respondents(d), "Not constant within id: cov_age")
+})
+
+test_that("irw_conj_tasks summarises each task", {
+  t <- irw_conj_tasks(conj_levels_df())
+  expect_identical(names(t), c("id", "task", "trial_arm", "n_profiles", "answered", "chosen", "optout"))
+  expect_equal(t$n_profiles, rep(2, 6))
+  expect_identical(t$answered, c(TRUE, TRUE, TRUE, TRUE, FALSE, FALSE))
+  expect_identical(t$chosen, c(1L, 2L, 1L, NA, NA, NA))
+  expect_identical(t$optout, c(FALSE, FALSE, FALSE, TRUE, NA, NA))
+  d <- conj_df(); d$trial_arm <- rep(c("a", "b"), 4)
+  expect_error(irw_conj_tasks(d), "Not constant within task: trial_arm")
+  d <- conj_df(); d$choice <- 1
+  expect_error(irw_conj_tasks(d), "more than one chosen profile")
+})
+
+test_that("irw_conj_tasks names each choice and prefers the stored opt-out flag", {
+  d <- conj_levels_df(); names(d)[names(d) == "choice"] <- "choice_vote"
+  expect_true(all(c("chosen_vote", "optout_vote") %in% names(irw_conj_tasks(d))))
+  # a "both" answer: 0 on every profile, but the table says it is not an opt-out
+  d$trial_optout_vote <- c(rep(0, 8), rep(NA, 4))
+  expect_identical(irw_conj_tasks(d)$optout_vote, c(rep(FALSE, 4), NA, NA))
+  d <- conj_df(); r <- irw_conj_tasks(d[names(d) != "choice"])
+  expect_false(any(c("chosen", "optout") %in% names(r)))
+  expect_true(all(r$answered))
+})
+
+test_that("the three conjoint levels join back to the stored table", {
+  d <- conj_levels_df(); p <- irw_conj_profiles(d)
+  expect_false(any(grepl("^(cov|trial)_", names(p))))
+  back <- merge(merge(p, irw_conj_tasks(d), by = c("id", "task")), irw_conj_respondents(d), by = "id")
+  back <- back[order(back$id, back$task, back$profile), names(d)]
+  d <- d[order(d$id, d$task, d$profile), ]
+  rownames(back) <- rownames(d) <- NULL
+  expect_equal(back, d)
+})
+
+test_that("the conjoint level helpers refuse other tables", {
+  for (f in list(irw_conj_respondents, irw_conj_tasks, irw_conj_profiles)) {
+    expect_error(f(conj_df()[, -3]), "missing profile")
+    expect_error(f(rbind(conj_df(), conj_df())), "repeated")
+  }
+})
+
 # conj is a shard list (irw_conjoint is near Redivis' 1000-table cap), with the
 # same semantics as core: every shard is opened, an unreleased one is skipped
 # with a warning, and lookups search newest-first.
