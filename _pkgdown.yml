@@ -63,6 +63,7 @@ reference:
 - contents:
   - irw_long2resp
   - irw_conj_long
+  - irw_conj_levels
   - irw_rank_compress
   - irw_cov_compute
   - irw_cov2matrix

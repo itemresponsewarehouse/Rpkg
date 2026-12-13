@@ -1,3 +1,7 @@
+# irw (development version)
+
+- New: `irw_conj_respondents()`, `irw_conj_tasks()` and `irw_conj_profiles()` return the three levels of a conjoint table as separate tables (ben-domingue/irw#3681). A conjoint table repeats a respondent's covariates (`cov_*`) and a task's details (`trial_*`) on every profile row, so summarising a covariate from it weights each respondent by their number of rows; `irw_conj_respondents()` has one row per respondent. `irw_conj_tasks()` adds, for each task, the number of profiles, whether it was answered, which profile was chosen and whether the respondent took the opt-out. The first two stop, naming the columns, if a value varies within its respondent or task. Joining the three gives back the stored table.
+
 # irw 1.5.0
 
 - **Breaking:** `irw_rank_compress()` gains `ties = c("error", "keep")` and by default now **stops** on a ranking with two items at one position. Rankings tables may hold ties (the 33 Debian vote tables, where equal ranks are part of the count, and `ojwang_2020_sweetpotato_traits`), and 1.4.0 renumbered tied items in input row order, so the same ballot came back as A before B or B before A depending only on the order of its rows, and neither is what the voter marked. `ties = "keep"` gives tied items one shared position, numbered densely (1, 1, 2). Tied rows now come out sorted by `item`. The help page also says plainly that the function is not a jurisdiction's counting rule: it does not stop at an overvote, treat a second write-in as a duplicate, or apply a skip limit.

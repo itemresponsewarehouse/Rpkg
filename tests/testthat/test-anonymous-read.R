@@ -71,6 +71,10 @@ test_that("fetching and listing IRW tables works with no Redivis account", {
     "ANONYMOUS-READ-OK" %in% out,
     info = paste("anonymous read failed:", paste(out, collapse = "\n"))
   )
-  # Nothing was written to the throwaway HOME, i.e. no login happened.
-  expect_length(list.files(home, all.files = TRUE, no.. = TRUE), 0)
+  # No login happened: it would have left credentials in the throwaway HOME.
+  # Since 0.14.4 the redivis client also keeps a random install ID there
+  # (~/.redivis/device_id), written on the first request, logged in or not.
+  # Anything else is unexpected.
+  written <- list.files(home, all.files = TRUE, no.. = TRUE, recursive = TRUE)
+  expect_identical(setdiff(written, ".redivis/device_id"), character(0))
 })
