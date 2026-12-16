@@ -1,0 +1,3 @@
+# Hashed byte for byte by the recipe tests: no line-ending conversion.
+tests/testthat/fixtures/recipes-raw/** -text
+tests/testthat/fixtures/recipes/** -text

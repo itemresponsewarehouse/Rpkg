@@ -131,8 +131,8 @@ irw_recipes <- function(refresh = FALSE) {
   if (!nrow(hit)) {
     # Table names are case-sensitive in IRW, but a near miss deserves a hint.
     near <- m$table[tolower(m$table) == tolower(name)]
-    stop(shQuote(name), " is not a recipe table.",
-         if (length(near)) paste0(" Did you mean ", shQuote(near[1]), "?"),
+    stop(sQuote(name, q = FALSE), " is not a recipe table.",
+         if (length(near)) paste0(" Did you mean ", sQuote(near[1], q = FALSE), "?"),
          "\nSee irw_recipes() for the list.", call. = FALSE)
   }
   as.list(hit[1, ])
@@ -152,7 +152,7 @@ irw_recipes <- function(refresh = FALSE) {
 .irw_recipe_fetch_message <- function(name) {
   row <- .irw_recipe_row(name)
   paste0(
-    shQuote(name), " is not on Redivis: IRW may link to its source but not ",
+    sQuote(name, q = FALSE), " is not on Redivis: IRW may link to its source but not ",
     "repost it (", row$why_not_hosted, "). Build it yourself with\n",
     "  irw_build(\"", name, "\")\n",
     "What you need: ", row$you_need, "\n",
@@ -295,7 +295,7 @@ irw_build <- function(name, raw = NULL, dir = irw_cache_dir()) {
   } else if (!identical(row$access, "open") &&
              !length(list.files(raw_dest, recursive = TRUE))) {
     # Never automate a login: say what to download and stop.
-    stop(shQuote(name), " needs a file you download yourself.\n", row$you_need,
+    stop(sQuote(name, q = FALSE), " needs a file you download yourself.\n", row$you_need,
          "\nThen run irw_build(\"", name, "\", raw = \"<path to the file>\").",
          call. = FALSE)
   }
@@ -325,7 +325,7 @@ irw_build <- function(name, raw = NULL, dir = irw_cache_dir()) {
   if (is.null(res)) {
     # A source with one file per table (KDD Cup) skips tables whose file is
     # missing, so the likeliest cause is that file.
-    stop("The recipe ran but did not build ", shQuote(name), ".\n",
+    stop("The recipe ran but did not build ", sQuote(name, q = FALSE), ".\n",
          "If its source has a separate file for each table, the file for this ",
          "one is probably missing from\n  ", raw_dest, "\n",
          "(see irw_recipe_info(\"", name, "\")). Otherwise the recipe and this ",
