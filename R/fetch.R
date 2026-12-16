@@ -142,6 +142,17 @@ fetch_single_data <- function(table_id, source = "core", dedup = FALSE,
     return(invisible(NULL))
   }
 
+  # A table IRW may not repost has a recipe instead; say so rather than
+  # "does not exist". An error, not a message: the table does exist, and the
+  # caller has something to do about it. Silent if the recipe list is
+  # unreachable.
+  if (identical(source, "core") && .irw_is_recipe_table(table_id)) {
+    stop(structure(
+      class = c("irw_recipe_table", "error", "condition"),
+      list(message = .irw_recipe_fetch_message(table_id), call = NULL)
+    ))
+  }
+
   # Which of the two reasons applies is worth the lookup: a table the user has
   # just seen in a listing and cannot fetch needs the explanation, not a bare
   # not-found (ben-domingue/irw#3127).

@@ -52,6 +52,15 @@ reference:
   - irw_set_version
   - irw_get_version
   - irw_reset_version
+- title: Build it yourself
+  desc: >
+    Tables IRW may link to but not repost, built on your own machine from a
+    recipe and checked against IRW's copy.
+- contents:
+  - irw_recipes
+  - irw_recipe_info
+  - irw_build
+  - irw_verify
 - title: Simulate
   desc: Functions for simulating IRW data.
 - contents:
