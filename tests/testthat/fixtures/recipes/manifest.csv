@@ -1,0 +1,3 @@
+"table","recipe","source_title","source_url","access","why_not_hosted","you_need","n_responses","n_participants","n_items","sha256","verified","raw_dir","resp_sum","resp_na"
+"toy_ab","toy.R","A synthetic test source","https://example.org/toy","registration","test fixture","A file you make up.",8,4,2,"69c291ffa105f147f725e959088f7634fdb8172b50d69eb77819dd5feadee8e5","2026-12-16","raw/toy",6,1
+"toy_c","toy.R","A synthetic test source","https://example.org/toy","registration","test fixture","A file you make up.",4,4,1,"38cc8e5fb4ced89a2467f27a7cd5f93e27415a24d26da41f0911405444f91a3e","2026-12-16","raw/toy",6,1

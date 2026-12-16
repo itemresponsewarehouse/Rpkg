@@ -29,6 +29,8 @@ Imports:
     stats
 Suggests:
     arrow,
+    digest,
+    haven,
     redivis,
     testthat (>= 3.0.0),
     withr,
