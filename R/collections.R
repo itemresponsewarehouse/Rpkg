@@ -26,6 +26,12 @@
 #'     of their members was identified.}
 #' }
 #'
+#' @section Build-it-yourself tables:
+#' Some tables IRW may not repost; it publishes a recipe that rebuilds them from
+#' the source instead (see [irw_recipes()]). They can belong to collections, but
+#' are counted apart: `n_tables` counts tables [irw_fetch()] can download, and
+#' `n_recipe_tables` the extra ones you build with [irw_build()].
+#'
 #' @param kind Optional character vector. Filter to `"design"`, `"instrument"`
 #'   and/or `"construct"`.
 #' @return A tibble, one row per collection.
@@ -40,7 +46,7 @@ irw_collections <- function(kind = NULL) {
   reg <- .fetch_collections_table()
 
   ##`n_tables` in the published registry is the count at build time. Membership
-  ##is live-filtered on fetch, so recompute rather than pass a number through
+  ##and the registry are separate tables, so recompute rather than pass a number through
   ##that may now overstate what you can actually retrieve.
   members <- .fetch_collection_members_table()
   if (nrow(members) > 0L) {
@@ -48,6 +54,12 @@ irw_collections <- function(kind = NULL) {
     reg$n_tables <- as.integer(live[match(reg$collection, names(live))])
     reg$n_tables[is.na(reg$n_tables)] <- 0L
   }
+  ##Build-it-yourself tables are counted apart: n_tables stays "what
+  ##irw_fetch() can download".
+  rmem <- .fetch_recipe_collection_members_table()
+  rn <- table(rmem$collection)
+  reg$n_recipe_tables <- as.integer(rn[match(reg$collection, names(rn))])
+  reg$n_recipe_tables[is.na(reg$n_recipe_tables)] <- 0L
 
   if (!is.null(kind)) {
     valid <- unique(reg$kind)
@@ -76,6 +88,9 @@ irw_collections <- function(kind = NULL) {
 #'
 #' @param name Character. A single collection name, e.g. `"big_five"`.
 #' @param quiet Logical. Suppress the definition/coverage message.
+#' @param recipes Logical. Also return the collection's build-it-yourself
+#'   tables, which [irw_fetch()] cannot download: build them with
+#'   [irw_build()]. Default `FALSE`, so every name returned can be fetched.
 #' @return A sorted character vector of table names.
 #' @seealso [irw_collections()], [irw_filter()]
 #' @examplesIf irw_has_credentials() || nzchar(Sys.getenv("IRW_RUN_EXAMPLES"))
@@ -90,7 +105,7 @@ irw_collections <- function(kind = NULL) {
 #' intersect(irw_collection("math"), irw_collection("multistage"))
 #' }
 #' @export
-irw_collection <- function(name, quiet = FALSE) {
+irw_collection <- function(name, quiet = FALSE, recipes = FALSE) {
   if (missing(name) || !is.character(name) || length(name) != 1L || is.na(name)) {
     stop("`name` must be a single collection name. See `irw_collections()`.",
          call. = FALSE)
@@ -112,6 +127,8 @@ irw_collection <- function(name, quiet = FALSE) {
   }
 
   tables <- sort(unique(members$table[members$collection == name]))
+  rmem <- .fetch_recipe_collection_members_table()
+  rtables <- sort(unique(rmem$table[rmem$collection == name]))
 
   if (!quiet) {
     row <- reg[reg$collection == name, , drop = FALSE]
@@ -123,9 +140,16 @@ irw_collection <- function(name, quiet = FALSE) {
               " -- this collection does not search the whole warehouse; ",
               "see `irw_collections()`.")
     }
+    if (length(rtables) > 0L) {
+      message(sprintf(
+        "  %s %d build-it-yourself table%s, not on Redivis (build with irw_build()): %s%s",
+        if (recipes) "Includes" else "Plus", length(rtables),
+        if (length(rtables) == 1L) "" else "s", paste(rtables, collapse = ", "),
+        if (recipes) "" else sprintf(". Add them with irw_collection(\"%s\", recipes = TRUE).", name)))
+    }
   }
 
-  tables
+  if (recipes) sort(unique(c(tables, rtables))) else tables
 }
 
 
@@ -156,7 +180,12 @@ irw_collection <- function(name, quiet = FALSE) {
 #'
 #' @param tables Optional character vector. Restrict to these table names.
 #' @param collection Optional character vector. Restrict to these collections.
-#' @return A tibble with columns `table`, `collection`, `basis`.
+#' @param recipes Logical. Also return memberships of build-it-yourself tables
+#'   (see [irw_recipes()]). Default `FALSE`.
+#' @return A tibble with columns `table`, `collection`, `basis`, and
+#'   `availability`: `"hosted"` (fetch with [irw_fetch()]) or `"recipe"` (build
+#'   with [irw_build()]). A recipe table's `basis` is `"recipe"`, or in an
+#'   exact-instrument collection the usual identification.
 #' @seealso [irw_collections()], [irw_collection()]
 #' @examplesIf irw_has_credentials() || nzchar(Sys.getenv("IRW_RUN_EXAMPLES"))
 #' \donttest{
@@ -168,8 +197,14 @@ irw_collection <- function(name, quiet = FALSE) {
 #' m[startsWith(m$basis, "wording"), ]
 #' }
 #' @export
-irw_collection_members <- function(tables = NULL, collection = NULL) {
+irw_collection_members <- function(tables = NULL, collection = NULL, recipes = FALSE) {
   members <- .fetch_collection_members_table()
+  members$availability <- rep("hosted", nrow(members))
+  if (recipes) {
+    rmem <- .fetch_recipe_collection_members_table()
+    rmem$availability <- rep("recipe", nrow(rmem))
+    members <- rbind(members[, names(rmem)], rmem)
+  }
 
   if (!is.null(tables)) {
     members <- members[tolower(members$table) %in% tolower(tables), , drop = FALSE]

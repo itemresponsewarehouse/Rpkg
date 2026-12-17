@@ -36,13 +36,20 @@ yourself writing `if (collection == "big_five")`, stop.
 - `collections` — the registry, one row per collection. **No `table` column**,
   so `.fetch_collections_table()` must NOT call
   `.irw_filter_rows_to_live_tables()`; that would error or silently empty it.
-- `collection_members` — long. Live-filtered like every other per-table product.
+- `collection_members` — long, hosted tables only. **Not** live-filtered:
+  since ben-domingue/irw#3127 both packages return it as published, so every
+  row in it reaches every installed client.
+- `recipe_collection_members` — same columns, build-it-yourself tables only
+  (ben-domingue/irw#3956). It is a separate table precisely because of the
+  line above: a recipe row in `collection_members` would come back from
+  `irw_collection()` in old clients, and `irw_fetch()` would fail on it.
+  `.fetch_recipe_collection_members_table()` reads an irw_meta version without
+  it as empty. Recipe tables appear only with `recipes = TRUE`, and
+  `irw_collections()` counts them in `n_recipe_tables`, never in `n_tables`.
 
-Consequence: after live filtering, membership can be smaller than the `n_tables`
-the registry published at build time. `irw_collections()` **recomputes**
-`n_tables` from the filtered members rather than passing the published column
-through. If you change that, a user can be told 63 tables exist and then fetch
-61.
+`irw_collections()` recomputes `n_tables` from the members rather than passing
+the published column through: membership and the registry are two tables and
+can disagree for their own reasons.
 
 ## Coverage is not decoration
 

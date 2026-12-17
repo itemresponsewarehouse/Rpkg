@@ -517,6 +517,48 @@
   out
 }
 
+##Build-it-yourself (recipe) tables' memberships (ben-domingue/irw#3956). A
+##separate irw_meta table on purpose: no client filters collection_members to
+##fetchable tables, so recipe rows there would reach every installed version.
+##Absent from irw_meta versions before it (or a pinned older one): that is an
+##expected state and reads as no recipe members, never as an error. A failed
+##read is still an error.
+.irw_recipe_member_cols <- c("table", "collection", "basis")
+
+.fetch_recipe_collection_members_table <- function() {
+  dataset <- .irw_open_meta_dataset()
+  latest_version_tag <- dataset$properties$version$tag
+
+  if (!is.null(latest_version_tag) &&
+      exists("recipe_collection_members_tibble", envir = .irw_env) &&
+      identical(.irw_env$recipe_collection_members_version, latest_version_tag)) {
+    return(.irw_env$recipe_collection_members_tibble)
+  }
+
+  tables <- .retry_with_backoff(function() dataset$list_tables())
+  nms <- vapply(tables, function(t) {
+    nm <- t$name
+    if (is.null(nm)) nm <- t$properties$name
+    if (is.null(nm)) "" else as.character(nm)
+  }, character(1))
+
+  if ("recipe_collection_members" %in% tolower(nms)) {
+    out <- .retry_with_backoff(function() dataset$table("recipe_collection_members")$to_tibble())
+    out <- as.data.frame(out, stringsAsFactors = FALSE)
+    for (col in setdiff(.irw_recipe_member_cols, names(out))) out[[col]] <- character(0)[seq_len(nrow(out))]
+    out <- out[, .irw_recipe_member_cols, drop = FALSE]
+    out[] <- lapply(out, as.character)
+  } else {
+    out <- data.frame(table = character(), collection = character(),
+                      basis = character(), stringsAsFactors = FALSE)
+  }
+  out <- tibble::as_tibble(out)
+
+  .irw_env$recipe_collection_members_version <- latest_version_tag
+  .irw_env$recipe_collection_members_tibble <- out
+  out
+}
+
 #' Fetch the tags table for a datasource
 #'
 #' Central dispatch so callers never hardcode which sources have tags.

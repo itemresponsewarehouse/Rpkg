@@ -4,15 +4,21 @@
 \alias{irw_collection_members}
 \title{IRW Collection Membership}
 \usage{
-irw_collection_members(tables = NULL, collection = NULL)
+irw_collection_members(tables = NULL, collection = NULL, recipes = FALSE)
 }
 \arguments{
 \item{tables}{Optional character vector. Restrict to these table names.}
 
 \item{collection}{Optional character vector. Restrict to these collections.}
+
+\item{recipes}{Logical. Also return memberships of build-it-yourself tables
+(see \code{\link[=irw_recipes]{irw_recipes()}}). Default \code{FALSE}.}
 }
 \value{
-A tibble with columns \code{table}, \code{collection}, \code{basis}.
+A tibble with columns \code{table}, \code{collection}, \code{basis}, and
+\code{availability}: \code{"hosted"} (fetch with \code{\link[=irw_fetch]{irw_fetch()}}) or \code{"recipe"} (build
+with \code{\link[=irw_build]{irw_build()}}). A recipe table's \code{basis} is \code{"recipe"}, or in an
+exact-instrument collection the usual identification.
 }
 \description{
 The long membership table: one row per (table, collection) pair, with the
