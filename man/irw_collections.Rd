@@ -43,6 +43,14 @@ of their members was identified.}
 }
 }
 
+\section{Build-it-yourself tables}{
+
+Some tables IRW may not repost; it publishes a recipe that rebuilds them from
+the source instead (see \code{\link[=irw_recipes]{irw_recipes()}}). They can belong to collections, but
+are counted apart: \code{n_tables} counts tables \code{\link[=irw_fetch]{irw_fetch()}} can download, and
+\code{n_recipe_tables} the extra ones you build with \code{\link[=irw_build]{irw_build()}}.
+}
+
 \examples{
 \dontshow{if (irw_has_credentials() || nzchar(Sys.getenv("IRW_RUN_EXAMPLES"))) withAutoprint(\{ # examplesIf}
 \donttest{

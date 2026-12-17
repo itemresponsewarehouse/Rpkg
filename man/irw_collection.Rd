@@ -4,12 +4,16 @@
 \alias{irw_collection}
 \title{Get the Tables in an IRW Collection}
 \usage{
-irw_collection(name, quiet = FALSE)
+irw_collection(name, quiet = FALSE, recipes = FALSE)
 }
 \arguments{
 \item{name}{Character. A single collection name, e.g. \code{"big_five"}.}
 
 \item{quiet}{Logical. Suppress the definition/coverage message.}
+
+\item{recipes}{Logical. Also return the collection's build-it-yourself
+tables, which \code{\link[=irw_fetch]{irw_fetch()}} cannot download: build them with
+\code{\link[=irw_build]{irw_build()}}. Default \code{FALSE}, so every name returned can be fetched.}
 }
 \value{
 A sorted character vector of table names.

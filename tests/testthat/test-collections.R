@@ -36,11 +36,24 @@ fake_metadata <- function(source = "core", sim = FALSE, comp = FALSE, nom = FALS
   )
 }
 
-mock_all <- function(env = parent.frame()) {
+fake_recipe_members <- function() {
+  tibble::tibble(
+    table      = c("tab_bf_recipe"),
+    collection = c("big_five"),
+    basis      = c("recipe")
+  )
+}
+
+no_recipe_members <- function() {
+  tibble::tibble(table = character(), collection = character(), basis = character())
+}
+
+mock_all <- function(env = parent.frame(), recipe_members = fake_recipe_members) {
   local_mocked_bindings(
     irw_metadata = fake_metadata,
     .fetch_collections_table = fake_registry,
     .fetch_collection_members_table = fake_members,
+    .fetch_recipe_collection_members_table = recipe_members,
     .env = env
   )
 }
@@ -134,4 +147,43 @@ test_that("mock_all() is undone when the test that called it ends (Rpkg#187)", {
   expect_false(identical(irw:::irw_metadata, fake_metadata))
   expect_false(identical(irw:::.fetch_collections_table, fake_registry))
   expect_false(identical(irw:::.fetch_collection_members_table, fake_members))
+})
+
+## Build-it-yourself tables (ben-domingue/irw#3956): published in their own
+## irw_meta table, and never returned unless asked for, so every name a default
+## call returns can be passed to irw_fetch().
+test_that("recipe tables are kept out of default results", {
+  mock_all()
+  bf <- suppressMessages(irw_collection("big_five"))
+  expect_false("tab_bf_recipe" %in% bf)
+  expect_message(irw_collection("big_five"), "Plus 1 build-it-yourself table")
+  expect_message(irw_collection("big_five"), "recipes = TRUE")
+  expect_false("tab_bf_recipe" %in% irw_collection_members()$table)
+  expect_equal(unique(irw_collection_members()$availability), "hosted")
+})
+
+test_that("recipes = TRUE adds recipe tables, marked as such", {
+  mock_all()
+  expect_equal(suppressMessages(irw_collection("big_five", recipes = TRUE)),
+               c("tab_bf_a", "tab_bf_recipe", "tab_rct_a"))
+  m <- irw_collection_members(collection = "big_five", recipes = TRUE)
+  expect_equal(m$availability[m$table == "tab_bf_recipe"], "recipe")
+  expect_equal(unique(m$availability[m$table != "tab_bf_recipe"]), "hosted")
+})
+
+test_that("n_tables counts hosted tables only; n_recipe_tables the rest", {
+  mock_all()
+  reg <- irw_collections()
+  expect_equal(reg$n_tables[reg$collection == "big_five"], 2L)
+  expect_equal(reg$n_recipe_tables[reg$collection == "big_five"], 1L)
+  expect_equal(reg$n_recipe_tables[reg$collection == "rct"], 0L)
+})
+
+test_that("an irw_meta with no recipe table changes nothing", {
+  mock_all(recipe_members = no_recipe_members)
+  msgs <- capture_messages(irw_collection("big_five"))
+  expect_false(any(grepl("build-it-yourself", msgs)))
+  expect_equal(suppressMessages(irw_collection("big_five", recipes = TRUE)),
+               c("tab_bf_a", "tab_rct_a"))
+  expect_true(all(irw_collections()$n_recipe_tables == 0L))
 })
