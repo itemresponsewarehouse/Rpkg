@@ -68,6 +68,25 @@
       "Behaviour}, volume={4}, number={3}, pages={317--325}, year={2020}, ",
       "doi={10.1038/s41562-019-0813-1}}"
     )
+  ),
+  HealthMeasures = list(
+    note = paste(
+      "These data come from HealthMeasures (Northwestern University), which",
+      "distributes the PROMIS, Neuro-QOL and NIH Toolbox study datasets on",
+      "Harvard Dataverse. The original deposits, with codebooks and protocols,",
+      "ask downloaders to register through a short guestbook",
+      "(https://dataverse.harvard.edu/dataverse/HealthMeasures)."
+    ),
+    citation = paste(
+      "HealthMeasures. (n.d.). HealthMeasures Dataverse [Data collection].",
+      "Harvard Dataverse. https://dataverse.harvard.edu/dataverse/HealthMeasures"
+    ),
+    # ben-domingue/irw: HealthMeasures guestbook deposits, 2026-12-17.
+    bibtex = paste0(
+      "@misc{healthmeasures_dataverse, title={HealthMeasures Dataverse}, ",
+      "author={{HealthMeasures}}, howpublished={Harvard Dataverse}, ",
+      "url={https://dataverse.harvard.edu/dataverse/HealthMeasures}}"
+    )
   )
 )
 
