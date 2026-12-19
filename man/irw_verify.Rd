@@ -37,9 +37,9 @@ themselves use, downloaded from the irw repository.
 \examples{
 \dontshow{if (nzchar(Sys.getenv("IRW_RUN_EXAMPLES"))) withAutoprint(\{ # examplesIf}
 \donttest{
-kids <- irw_build("PPCDRSSA_FranciscoJ_2023_KIDS", dir = tempdir())
-irw_verify("PPCDRSSA_FranciscoJ_2023_KIDS", kids)
-irw_verify("PPCDRSSA_FranciscoJ_2023_KIDS", attr(kids, "irw_recipe")$path)
+swls <- irw_build("biermann_2021_swls", dir = tempdir())
+irw_verify("biermann_2021_swls", swls)
+irw_verify("biermann_2021_swls", attr(swls, "irw_recipe")$path)
 }
 \dontshow{\}) # examplesIf}
 }
