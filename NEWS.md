@@ -1,5 +1,7 @@
 # irw (development version)
 
+- Tables from the national exams collection (national and large-scale exam data prepared for the IRW by Santiago Rivadeneira Quintero, ben-domingue/irw#3498) now print a credit note on fetch that asks users to cite the original source as well, and `irw_save_bibtex()` appends a BibTeX entry for the collection, as for openESM.
+
 - Tables from HealthMeasures (the PROMIS, Neuro-QOL and NIH Toolbox study deposits on Harvard Dataverse) now print a credit note on fetch that points to the original deposits and their guestbook, and `irw_save_bibtex()` appends a BibTeX entry for the HealthMeasures Dataverse, as for openESM.
 
 - Collections can now include build-it-yourself tables (ben-domingue/irw#3956). By default nothing changes: `irw_collection()` and `irw_collection_members()` still return only tables `irw_fetch()` can download. When a collection also has recipe tables, `irw_collection()` says so; `recipes = TRUE` on either function adds them, and `irw_collection_members()` gains an `availability` column (`"hosted"` or `"recipe"`). `irw_collections()` gains `n_recipe_tables`; `n_tables` still counts downloadable tables only.
