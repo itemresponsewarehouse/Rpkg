@@ -54,9 +54,9 @@ Nothing is uploaded and nothing is cached outside \code{dir}.
 \examples{
 \dontshow{if (nzchar(Sys.getenv("IRW_RUN_EXAMPLES"))) withAutoprint(\{ # examplesIf}
 \donttest{
-# A small source: downloads 0.7 MB from OSF; needs haven.
-kids <- irw_build("PPCDRSSA_FranciscoJ_2023_KIDS", dir = tempdir())
-attr(kids, "irw_recipe")$verified
+# A small source: downloads under 0.1 MB from OSF.
+swls <- irw_build("biermann_2021_swls", dir = tempdir())
+attr(swls, "irw_recipe")$verified
 
 # A login-gated source: download the file from the ESS Data Portal first.
 # irw_build("ess11_pvq21", raw = "ESS11e04_3.zip")

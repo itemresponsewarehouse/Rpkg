@@ -259,9 +259,9 @@ irw_recipe_info <- function(name) {
 #' @seealso [irw_recipes()], [irw_recipe_info()], [irw_verify()]
 #' @examplesIf nzchar(Sys.getenv("IRW_RUN_EXAMPLES"))
 #' \donttest{
-#' # A small source: downloads 0.7 MB from OSF; needs haven.
-#' kids <- irw_build("PPCDRSSA_FranciscoJ_2023_KIDS", dir = tempdir())
-#' attr(kids, "irw_recipe")$verified
+#' # A small source: downloads under 0.1 MB from OSF.
+#' swls <- irw_build("biermann_2021_swls", dir = tempdir())
+#' attr(swls, "irw_recipe")$verified
 #'
 #' # A login-gated source: download the file from the ESS Data Portal first.
 #' # irw_build("ess11_pvq21", raw = "ESS11e04_3.zip")
@@ -399,9 +399,9 @@ irw_build <- function(name, raw = NULL, dir = irw_cache_dir()) {
 #' @seealso [irw_build()]
 #' @examplesIf nzchar(Sys.getenv("IRW_RUN_EXAMPLES"))
 #' \donttest{
-#' kids <- irw_build("PPCDRSSA_FranciscoJ_2023_KIDS", dir = tempdir())
-#' irw_verify("PPCDRSSA_FranciscoJ_2023_KIDS", kids)
-#' irw_verify("PPCDRSSA_FranciscoJ_2023_KIDS", attr(kids, "irw_recipe")$path)
+#' swls <- irw_build("biermann_2021_swls", dir = tempdir())
+#' irw_verify("biermann_2021_swls", swls)
+#' irw_verify("biermann_2021_swls", attr(swls, "irw_recipe")$path)
 #' }
 #' @export
 irw_verify <- function(name, x) {
