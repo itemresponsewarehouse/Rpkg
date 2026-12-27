@@ -21,7 +21,9 @@
     list(user = "datapages", dataset = "item_response_warehouse_11:dts6"),
     list(user = "datapages", dataset = "item_response_warehouse_12:ac1e"),
     list(user = "datapages", dataset = "item_response_warehouse_13:f79t"),
-    list(user = "datapages", dataset = "item_response_warehouse_14:5zgg")
+    list(user = "datapages", dataset = "item_response_warehouse_14:5zgg"),
+    list(user = "datapages", dataset = "item_response_warehouse_15:72gb"),
+    list(user = "datapages", dataset = "item_response_warehouse_16:cnee")
   ),
   sim = list(
     list(user = "datapages", dataset = "irw_simsyn:0btg")
